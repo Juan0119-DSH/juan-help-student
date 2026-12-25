@@ -4,6 +4,10 @@
 
 **先有据，再把话说明白。** 这是一个辅助学习与备课的技能：先看你给的材料和范围，再整理、出题或写初稿；缺信息会问，不编来源，不替你决定考试范围。
 
+**仓库主页：** https://github.com/Juan0119-DSH/juan-help-student
+
+**下载：** [原生安装 ZIP](https://github.com/Juan0119-DSH/juan-help-student/releases/download/v0.4.0-candidate.3/juan-help-student-v0.4.0-candidate.3.zip) ｜ [聊天版 Markdown](https://github.com/Juan0119-DSH/juan-help-student/releases/download/v0.4.0-candidate.3/juan-help-student-chat-complete.md) ｜ [版本下载页](https://github.com/Juan0119-DSH/juan-help-student/releases/tag/v0.4.0-candidate.3)
+
 ## 30 秒选路
 
 - **你在用网页版或手机聊天产品**（如千问、豆包、ChatGPT、Gemini）：用**聊天版 Markdown 文件** `juan-help-student-chat-complete.md`。在新对话里上传它或粘贴全文，然后正常提要求。**不需要安装文件夹。**
