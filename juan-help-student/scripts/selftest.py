@@ -195,6 +195,9 @@ class ChatBuildTests(unittest.TestCase):
         self.assertIn("质量超高的成品", skill)
         self.assertIn("只泛说“做好/给成品/尽快”不升级", skill)
         self.assertIn("学术改稿重档按模式卡给有效四格", skill)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("这次使用重档", readme)
+        self.assertIn("成品级质量", readme)
 
     def test_chat_edition_does_not_exceed_candidate_10_ceiling(self):
         # candidate.11 adds natural-language tier triggers without growth: 62,871 chars / 148,325 bytes / 1,307 lines in c10.
