@@ -25,7 +25,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import build_chat  # noqa: E402
 
-VERSION = "0.4.0-candidate.3"
+VERSION = "0.4.0-candidate.11"
 MODES = ["exam-review", "document-analysis", "academic-revision", "literature-review", "lesson-design"]
 MODE_LABELS = {
     "exam-review": "期末复习", "document-analysis": "文档分析", "academic-revision": "学术改稿",

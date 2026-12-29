@@ -24,6 +24,14 @@ BASE_SOURCES = [
     "adapters.md",
     "packs/README.md",
 ]
+DELIVERY_GATE_HEADING = "## 发出前最后一眼（回执前的硬闸门）"
+READING_GATE = (
+    "> **读取闸门（先于一切任务）**：本文件是完整的聊天合订本。回答任何请求前，必须从头到尾读完本文件；"
+    "工具一次只能返回部分行、输出被截断或上下文装不下时，必须按续读位置继续分段读取，直到实际看到的起止行号覆盖全文且无遗漏。"
+    "无法确认读完时立即停止任务，只向用户报告已读到哪一段/哪一行、缺少哪些部分，请用户分段提供缺失内容或改用紧凑版；"
+    "不得只读前 1000 行、摘要或标题就开始回答，也不得把“大部分读到”说成全文。"
+    "确认全文后仍须逐条遵守；上下文压缩、续接或看不到相关规则/原文时，按同一标准停下补料，摘要不能冒充全文。"
+)
 
 
 def read_version(root: Path = ROOT) -> str:
@@ -60,13 +68,27 @@ def strip_frontmatter(text: str) -> str:
     return text
 
 
+def delivery_gate(root: Path = ROOT) -> str:
+    """Return the final gate verbatim from SKILL.md (single source of truth)."""
+    text = (root / "SKILL.md").read_text(encoding="utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    index = text.rfind(DELIVERY_GATE_HEADING)
+    if index < 0:
+        raise ValueError("SKILL.md 缺少交付末尾闸门：" + DELIVERY_GATE_HEADING)
+    gate = text[index:].strip()
+    if gate.count("- [ ] ") < 5:
+        raise ValueError("交付末尾闸门应有五个自检项")
+    return gate + "\n"
+
+
 def render_chat(root: Path = ROOT) -> str:
     version = read_version(root)
     parts = [
         "<!-- GENERATED FILE：由 scripts/build_chat.py 从同源规则生成，请勿手改；修改源文件后重建。 -->",
         "# juan-help-student（救命学生）· 聊天完整版",
         "",
-        f"> 版本：`{version}`｜载体：纯聊天/无原生 Skill 加载器｜状态：制作候选版，宿主发布验收未执行",
+        READING_GATE,
+        "",
+        f"> 版本：`{version}`｜载体：纯聊天/无原生 Skill 加载器｜状态：制作候选版；真实宿主抽查记录见 README，完整发布验收尚未通过",
         "> 用法：把本文件全文粘贴或作为附件带入上下文。先按正文路由，只执行相关模式卡；不执行无关卡。"
         "需要落账、回执或导出时使用本文内自带的字段与模板。读不到某段时请求补充或停下，不凭记忆补齐。",
         "",
@@ -84,7 +106,9 @@ def render_chat(root: Path = ROOT) -> str:
         text = text.replace("\r\n", "\n").replace("\r", "\n").strip() + "\n"
         parts.append(f"\n<!-- SOURCE-PART {idx:02d}: {rel} -->\n")
         parts.append(text)
-    return "\n".join(parts).rstrip() + "\n"
+    rendered = "\n".join(parts).rstrip() + "\n"
+    rendered += "\n---\n\n<!-- 末尾复现入口闸门：与 SKILL.md 同文，放在最后供回执前再扫一眼 -->\n" + delivery_gate(root)
+    return rendered
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -180,6 +180,29 @@ class ChatBuildTests(unittest.TestCase):
     def test_generated_chat_is_current(self):
         self.assertEqual((ROOT / "chat-complete.md").read_text(encoding="utf-8"), build_chat.render_chat(ROOT))
 
+    def test_long_session_and_final_gate_are_in_the_generated_chat(self):
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        rendered = build_chat.render_chat(ROOT)
+        mode = (ROOT / "modes" / "academic-revision.md").read_text(encoding="utf-8")
+        self.assertIn("长会话防漂移", skill)
+        self.assertIn("摘要不能冒充全文", rendered)
+        self.assertIn("最终落稿轮在本轮回复正文或本轮实际交付且可取得的最终文件中给出", mode)
+        self.assertIn("不得用“重档验收记录”“检查清单”或通用交付回执替代或合并", mode)
+        self.assertIn("文件未回读，一致性未核", mode)
+        self.assertIn("缺论文主题、对象等必要信息时", (ROOT / "core.md").read_text(encoding="utf-8"))
+        self.assertIn("每项必须另有唯一“高风险／中风险／低风险”执行档", mode)
+        self.assertIn("不在乎时间", (ROOT / "core.md").read_text(encoding="utf-8"))
+        self.assertIn("质量超高的成品", skill)
+        self.assertIn("只泛说“做好/给成品/尽快”不升级", skill)
+        self.assertIn("学术改稿重档按模式卡给有效四格", skill)
+
+    def test_chat_edition_does_not_exceed_candidate_10_ceiling(self):
+        # candidate.11 adds natural-language tier triggers without growth: 62,871 chars / 148,325 bytes / 1,307 lines in c10.
+        rendered = build_chat.render_chat(ROOT)
+        self.assertLessEqual(len(rendered), 62871)
+        self.assertLessEqual(len(rendered.encode("utf-8")), 148325)
+        self.assertLessEqual(len(rendered.splitlines()), 1307)
+
     def test_future_verified_pack_is_auto_included(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

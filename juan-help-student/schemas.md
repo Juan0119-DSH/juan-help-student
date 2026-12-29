@@ -167,7 +167,7 @@
 | `scope_summary` | 字符串 | 实际交付范围与排除项 |
 | `materials_covered` / `materials_uncovered` | 对象数组 `{ref, note}` | 覆盖/未覆盖素材及原因 |
 | `evidence_summary` | 对象 `{E1, E2, E3, NA}` | 数量仅辅助；不能替代逐论断判断 |
-| `ai_marks` | 对象 `{count, locations}` | 成品内 AI 标注位置/最小范围；`count` 为整数或 `null`：只有逐处清点并标明清点者/方法时才报数，不能可靠清点时用 `null` 或写“未计数”，不得猜总数；回执计数不能替代正文标注 |
+| `ai_marks` | 对象 `{count, locations}` | 成品内 AI 标注位置/最小范围；`count` 为整数或 `null`：只数正文内实际出现的正向 AI 来源标注句/块（如“AI 自编/补充/自拟评分”），每个独立句或块计 1，同句多属性不重复；“无/无补充/未使用 AI 补充”等否定或缺省声明不计，回执中对标注的说明不计，答案区独立标注计入。只有逐处列出位置、方法、执行者时才报数，否则 `count=null`/写“未计数”，不得猜总数或混报双口径；回执计数不能替代正文标注 |
 | `checked` | 数组 `{item, result, method, evidence}` | 已核项与判据 |
 | `unchecked` | 数组 `{item, reason, impact}` | 未核项、原因、对使用的影响 |
 | `host_capabilities_observed` | 数组 `capability_record` 摘要 | 本次实际观察，不是能力广告 |
