@@ -1,12 +1,12 @@
 # juan-help-student（救命学生）｜先看这里
 
-当前版本：`0.4.0-candidate.11`（制作候选版，不是完整发布版）。
+当前版本：`0.4.0-candidate.12`（制作候选版，不是完整发布版）。
 
 **先有据，再把话说明白。** 这是一个辅助学习与备课的技能：先看你给的材料和范围，再整理、出题或写初稿；缺信息会问，不编来源，不替你决定考试范围。
 
 **仓库主页：** https://github.com/Juan0119-DSH/juan-help-student
 
-**下载：** [原生安装 ZIP](https://github.com/Juan0119-DSH/juan-help-student/releases/download/v0.4.0-candidate.11/juan-help-student-v0.4.0-candidate.11.zip) ｜ [聊天版 Markdown](https://github.com/Juan0119-DSH/juan-help-student/releases/download/v0.4.0-candidate.11/juan-help-student-chat-complete.md) ｜ [提示词模板](https://github.com/Juan0119-DSH/juan-help-student/blob/main/提示词模板.md) ｜ [版本下载页](https://github.com/Juan0119-DSH/juan-help-student/releases/tag/v0.4.0-candidate.11)
+**下载：** [原生安装 ZIP](https://github.com/Juan0119-DSH/juan-help-student/releases/download/v0.4.0-candidate.12/juan-help-student-v0.4.0-candidate.12.zip) ｜ [聊天版 Markdown](https://github.com/Juan0119-DSH/juan-help-student/releases/download/v0.4.0-candidate.12/juan-help-student-chat-complete.md) ｜ [提示词模板](https://github.com/Juan0119-DSH/juan-help-student/blob/main/提示词模板.md) ｜ [版本下载页](https://github.com/Juan0119-DSH/juan-help-student/releases/tag/v0.4.0-candidate.12)
 
 ## 30 秒选路
 
@@ -67,7 +67,7 @@
 
 ### 自己复制
 
-1. 把 `juan-help-student-v0.4.0-candidate.11.zip` 解压。
+1. 把 `juan-help-student-v0.4.0-candidate.12.zip` 解压。
 2. 打开解压后的文件夹，会看到 `juan-help-student/`、使用教程和提示词模板。
 3. 把整个 `juan-help-student/` 文件夹复制到你使用的 Agent 认可的 **skills 目录**。不要只复制 `SKILL.md`，不要把 ZIP 本身放进去，也不要多加一层同名文件夹。
 4. 复制后**新开一个会话**，或按你的 Agent 的说明重新加载技能。旧会话不一定重新扫描 skills 目录。
@@ -120,6 +120,7 @@
 
 以下是制作过程中的有限抽查，不是独立第三方完整验收；原始逐轮材料以对应工作记录为准。真实使用前，请对重要结论对照原始材料核实。
 
+- **candidate.12 使用教程补重档说明（2026-12-29，文档更新）：** ZIP 顶层使用教程新增独立的“标准档还是重档？”一节，写明默认标准档、三个自然语言例子、泛泛措辞不升级、快与质冲突时怎么判、重档须有实际扩展；GitHub README 已有同一节。规则与聊天版行为未变，聊天版仍 **62,871 字符、148,287 字节、1,307 行**；c11 的本地测试结论继续只适用于 c11 那次测试，不能冒充 c12 新行为验收。完整发布验收仍未通过。
 - **candidate.11 自然语言重档触发（2026-12-28，待外部复测）：** 默认标准档；除明说“重档”外，明确表达质量优先于时间、愿意为准确性多花时间，或要求非常详细、认真、彻底核对、质量超高的成品，自动升重档，并在简报与任务卡写判定依据；只泛说“做好/给成品/尽快”不升级。质量优先压过催快，确实两可才问一句。同步纠正最终闸门，四格只要求学术改稿重档，其他模式按各自重档扩展。聊天版保持 **62,871 字符、148,287 字节、1,307 行**，较 c10 字符不变、少 38 字节、行数不变。本机 DSH 定向触发测试：默认标准档、明说“不在乎时间，我要质量”自动升重档并给实际扩展均通过；其余 4 个触发/边界案例因模型额度不足未运行，不计通过。完整发布验收仍未通过。
 - **candidate.10 收尾与一致性校准（2026-12-28，待复测）：** 重档最终四格可由本轮实际交付且可取得的最终文件承载，但须以固定标题按全部已应用改动更新；不得用“重档验收记录”“检查清单”或通用回执替代或合并。每个待执行项必须另有唯一高/中/低执行档，“中高风险”等仅可作描述。明确豁免只免事前方案；缺论文主题等必要信息时可克制改写或停下补充，不得借授权自造，也不要求重新批准。最终正文只生成一份：能回读才核对并声称一致，不能回读就标未核。聊天版 **62,871 字符、1,307 行、148,325 字节**，较 c9 少 46 字符、2 行、24 字节；五模式、两档与红线不变。尚待外部复测，完整发布验收未通过。
 - **candidate.9 长会话防漂移重排（2026-12-27，待复测）：** 在入口加入“长会话防漂移”：只把当前用户消息、原始材料与已批准编号当作事实或授权；此前自己生成的示例、默认值、假设和题目不得带入新任务；换题或换模式时重建任务锚点；上下文被压缩或看不到规则、批准记录、原文时停下补料，不得凭摘要声称已读全文。明确重档方案轮与最终落稿轮都给出四格，最终轮更新语义复核与冷读。压缩重复说明，聊天版净长度从 62,929 字符/1,311 行降至 62,917 字符/1,309 行；五模式、两档与红线实质不变。尚待外部复测，完整发布验收仍未通过。
