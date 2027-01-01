@@ -103,6 +103,14 @@ class TextAuditTests(unittest.TestCase):
         self.assertFalse(res["ok"])
         self.assertIn("FORBIDDEN_ADDITION", [v["code"] for v in res["violations"]])
 
+    def test_chinese_author_year_citation_change_flagged(self):
+        res = audit.check_text_pair("（张三，2024）认为结果稳定。", "（李四，2024）认为结果稳定。")
+        self.assertIn("CITATION_MARKERS_CHANGED", [v["code"] for v in res["violations"]])
+
+    def test_leading_decimal_change_flagged(self):
+        res = audit.check_text_pair("p<.05，d=.25。", "p<.01，d=.75。")
+        self.assertIn("NUMERIC_TOKENS_CHANGED", [v["code"] for v in res["violations"]])
+
 
 class LedgerTests(unittest.TestCase):
     def test_valid_ledger_passes(self):
@@ -175,6 +183,26 @@ class LedgerTests(unittest.TestCase):
         res = audit.check_ledger(data)
         self.assertIn("RECEIPT_TASK_MISMATCH", [v["code"] for v in res["violations"]])
 
+    def test_placeholder_locator_rejected(self):
+        data = valid_ledger()
+        data["evidence"][0]["locator"] = "无定位"
+        res = audit.check_ledger(data)
+        self.assertIn("EVIDENCE_LOCATOR_EMPTY", [v["code"] for v in res["violations"]])
+
+    def test_unopened_source_cannot_support_e1(self):
+        data = valid_ledger()
+        data["materials"][0]["read_status"] = "unopened"
+        res = audit.check_ledger(data)
+        self.assertIn("EVIDENCE_SOURCE_UNREADABLE", [v["code"] for v in res["violations"]])
+
+    def test_na_without_evidence_cannot_be_certain(self):
+        data = valid_ledger()
+        data["claims"][0]["e_grade"] = "NA"
+        data["claims"][0]["evidence_ids"] = []
+        data["claims"][0]["used_as_certain"] = True
+        res = audit.check_ledger(data)
+        self.assertIn("NA_USED_AS_CERTAIN", [v["code"] for v in res["violations"]])
+
 
 class ChatBuildTests(unittest.TestCase):
     def test_generated_chat_is_current(self):
@@ -186,6 +214,14 @@ class ChatBuildTests(unittest.TestCase):
         mode = (ROOT / "modes" / "academic-revision.md").read_text(encoding="utf-8")
         self.assertIn("长会话防漂移", skill)
         self.assertIn("摘要不能冒充全文", rendered)
+        self.assertNotIn("紧凑版", rendered)
+        self.assertIn("至少要看到共同核心、当前模式卡和本任务关键材料", rendered)
+        self.assertIn("若缺的只是与当前任务无关的部分", rendered)
+        self.assertIn("记录深度按任务启用，不是第三档", rendered)
+        self.assertIn("学术改稿和文献综述始终用完整记录", rendered)
+        self.assertIn("当前方案、修改与复核只对该批范围负责", mode)
+        self.assertIn("本轮不适用，未改稿", mode)
+        self.assertIn("本轮只交方案，原文未改", mode)
         self.assertIn("最终落稿轮在本轮回复正文或本轮实际交付且可取得的最终文件中给出", mode)
         self.assertIn("不得用“重档验收记录”“检查清单”或通用交付回执替代或合并", mode)
         self.assertIn("文件未回读，一致性未核", mode)
@@ -198,13 +234,17 @@ class ChatBuildTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("这次使用重档", readme)
         self.assertIn("成品级质量", readme)
+        self.assertIn("小任务不会强制塞满账本", readme)
+        self.assertIn("示例不预勾", (ROOT / "templates.md").read_text(encoding="utf-8"))
+        self.assertIn("当用户明确限制字数", (ROOT / "core.md").read_text(encoding="utf-8"))
+        self.assertIn("Required Notice: Copyright (c) 2026 Juan", rendered)
 
-    def test_chat_edition_does_not_exceed_candidate_10_ceiling(self):
-        # candidate.11 adds natural-language tier triggers without growth: 62,871 chars / 148,325 bytes / 1,307 lines in c10.
+    def test_chat_edition_does_not_exceed_final_0_4_0_ceiling(self):
+        # final 0.4.0 adds final-round status, embedded receipt and licence notice: 64,484 chars / 152,536 bytes / 1,334 lines.
         rendered = build_chat.render_chat(ROOT)
-        self.assertLessEqual(len(rendered), 62871)
-        self.assertLessEqual(len(rendered.encode("utf-8")), 148325)
-        self.assertLessEqual(len(rendered.splitlines()), 1307)
+        self.assertLessEqual(len(rendered), 64484)
+        self.assertLessEqual(len(rendered.encode("utf-8")), 152536)
+        self.assertLessEqual(len(rendered.splitlines()), 1334)
 
     def test_future_verified_pack_is_auto_included(self):
         with tempfile.TemporaryDirectory() as td:

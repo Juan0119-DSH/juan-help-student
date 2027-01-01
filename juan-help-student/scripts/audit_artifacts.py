@@ -24,12 +24,13 @@ from xml.etree import ElementTree as ET
 # Text-pair protection audit
 # ---------------------------------------------------------------------------
 
-NUM_RE = re.compile(r"(?<![A-Za-z0-9_.])[-−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s?%)?")
+NUM_RE = re.compile(r"(?<![A-Za-z0-9_.])[-−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:\s?%)?")
 CITATION_RES = [
     re.compile(r"\[\d+(?:\s*[-,–—]\s*\d+)*\]"),
     re.compile(r"\[@[^\]\n]{1,120}\]"),
     re.compile(r"\([A-Za-z][^()\n]{0,90},\s*\d{4}[a-z]?\)"),
-    re.compile(r"（[^（）\n]{0,50}，\s*\d{4}[a-z]?）"),
+    # NFKC converts full-width parentheses and comma to ASCII before matching.
+    re.compile(r"\((?=[^()\n]{0,49}[\u3400-\u9fff])[^()\n]{1,50},\s*\d{4}[a-z]?\)"),
 ]
 
 
@@ -164,6 +165,7 @@ def check_ledger(data: Any) -> dict[str, Any]:
 
     materials = data.get("materials", [])
     mat_ids: set[str] = set()
+    unreadable_ids: set[str] = set()
     if not isinstance(materials, list):
         violations.append({"code": "NOT_ARRAY", "at": "materials", "message": "期望数组"})
         materials = []
@@ -173,6 +175,8 @@ def check_ledger(data: Any) -> dict[str, Any]:
         if not isinstance(m, dict):
             continue
         mid = m.get("material_id")
+        if isinstance(mid, str) and (m.get("read_status") == "unopened" or m.get("parse_status") == "unreadable"):
+            unreadable_ids.add(mid)
         if mid in mat_ids:
             violations.append({"code": "DUPLICATE_ID", "at": at + ".material_id", "message": f"重复素材 ID: {mid}"})
         if isinstance(mid, str) or mid is None:
@@ -204,8 +208,12 @@ def check_ledger(data: Any) -> dict[str, Any]:
             violations.append({"code": "ENUM_INVALID", "at": at + ".parse_status", "message": "未知解析状态"})
         if ev.get("material_id") is not None and ev.get("material_id") not in mat_ids:
             violations.append({"code": "DANGLING_MATERIAL_REF", "at": at + ".material_id", "message": f"素材引用悬空: {ev.get('material_id')!r}"})
-        if ev.get("e_grade") in {"E1", "E2"} and not str(ev.get("locator") or "").strip():
-            violations.append({"code": "EVIDENCE_LOCATOR_EMPTY", "at": at + ".locator", "message": "E1/E2 必须有可复查定位"})
+        if ev.get("e_grade") in {"E1", "E2"}:
+            locator = ev.get("locator")
+            if not isinstance(locator, str) or locator.strip() in {"", "无定位", "待核", "未知", "未定位"}:
+                violations.append({"code": "EVIDENCE_LOCATOR_EMPTY", "at": at + ".locator", "message": "E1/E2 必须有可复查定位，不能仅写占位词"})
+            if ev.get("material_id") in unreadable_ids:
+                violations.append({"code": "EVIDENCE_SOURCE_UNREADABLE", "at": at + ".material_id", "message": "E1/E2 引用的素材标为未打开或不可读，请核对素材状态和实际依据"})
         mark = ev.get("ai_mark")
         if mark is not None:
             if not isinstance(mark, dict):
@@ -243,6 +251,8 @@ def check_ledger(data: Any) -> dict[str, Any]:
                 violations.append({"code": "DANGLING_EVIDENCE_REF", "at": at + ".evidence_ids", "message": f"证据引用悬空: {eid!r}"})
         if c.get("e_grade") == "E3" and c.get("used_as_certain") is True:
             violations.append({"code": "E3_USED_AS_CERTAIN", "at": at, "message": "E3 不得支撑确定性关键结论"})
+        if c.get("e_grade") == "NA" and c.get("used_as_certain") is True and not c.get("evidence_ids"):
+            violations.append({"code": "NA_USED_AS_CERTAIN", "at": at, "message": "无证据的 NA 不应用作确定性关键结论，请核对是否只是自拟练习"})
         if c.get("e_grade") in {"E1", "E2"} and not c.get("evidence_ids"):
             violations.append({"code": "GRADE_WITHOUT_EVIDENCE", "at": at, "message": "E1/E2 论断必须至少有一个证据 ID"})
         valid_ev = [ev_map[eid] for eid in c.get("evidence_ids", []) if eid in ev_map]
@@ -264,7 +274,7 @@ def check_ledger(data: Any) -> dict[str, Any]:
             warnings.append("状态为 complete 但 unchecked 非空：人工确认这些未查项确实不影响约定必需项，而非隐藏关键缺口")
         if receipt.get("delivery_status") in {"partial", "blocked"} and isinstance(receipt.get("unchecked"), list) and not receipt.get("unchecked"):
             warnings.append("状态为 partial/blocked 但 unchecked 为空：核对未决清单与状态理由是否写清")
-    return {"ok": not violations, "violations": violations, "warnings": warnings, "scope_note": "只查 JSON 结构、引用完整性、E3 确定化与部分枚举/回执一致性；不核字段内容真伪、语义、材料实际读完或来源许可。"}
+    return {"ok": not violations, "violations": violations, "warnings": warnings, "scope_note": "只查 JSON 结构、引用完整性、部分定位和素材状态冲突、E3 或无依据 NA 确定化与部分枚举/回执一致性；不核字段内容真伪、语义、材料实际读完或来源许可。"}
 
 
 # ---------------------------------------------------------------------------

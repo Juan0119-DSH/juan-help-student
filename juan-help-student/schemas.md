@@ -82,7 +82,7 @@
 | `claim_text` | 字符串 | 成品中实际表达的论断或答案，保留限定力度 |
 | `strength` | 字符串 | 确定/可能/推测/假设等表达力度 |
 | `evidence_ids` | 字符串数组 | 支撑与反对的证据 ID；不得只列支持项 |
-| `e_grade` | `E1` / `E2` / `E3` / `NA` | 本论断的综合档；综合取最弱关键前提，不高于关键证据 |
+| `e_grade` | `E1` / `E2` / `E3` / `NA` | 本论断的综合档；综合取最弱关键前提，不高于关键证据。`NA` 仅用于纯 AI 自拟、不作外部事实的练习项；无证据的 `NA` 不得置 `used_as_certain=true` |
 | `relation_summary` | 字符串 | 直接、改述、综合、推论、AI 自拟及如何得出 |
 | `counterevidence_limits` | 字符串数组 | 反例、冲突、限制、不能推出的结论 |
 | `used_as_certain` | 布尔 | 是否被当作确定性关键结论；若 `e_grade=E3` 且此字段为真，脚本/人工均判不过 |
@@ -130,7 +130,7 @@
 
 ## 9. search_log 与 screening_record 文献检索记录
 
-`search_log`：`search_id`（`Q-001` 起）、`database_or_tool`、`query_text`、`language`、`limits`、`run_status`（`suggested_not_run` / `run_success` / `run_failed` / `partial`）、`run_date`（未运行 `null`）、`executor`、`hits`（未运行必须 `null`，运行后为整数）、`export_ref`、`notes`。
+`search_log`：`search_id`（`Q-001` 起）、`database_or_tool`、`query_text`、`language`、`limits`、`run_status`（`suggested_not_run` / `run_success` / `run_failed` / `partial`）、`run_date`（未运行 `null`）、`executor`、`hits`（未运行、检索失败或未取得可确认总数时为 `null`；成功返回且能确认总数时为整数，成功返回零条写 `0`）、`export_ref`、`notes`。
 
 `screening_record`：`record_id`（`L-001` 起对应题录）、`stage`（`title_abstract` / `fulltext`）、`decision`（`include` / `exclude` / `pending`）、`reason`、`source_locator`；`access_level`（`record` / `abstract` / `fulltext`）与原始筛选阶段分开记。
 

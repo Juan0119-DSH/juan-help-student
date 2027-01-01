@@ -25,7 +25,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import build_chat  # noqa: E402
 
-VERSION = "0.4.0-candidate.13"
+VERSION = "0.4.0"
 MODES = ["exam-review", "document-analysis", "academic-revision", "literature-review", "lesson-design"]
 MODE_LABELS = {
     "exam-review": "期末复习", "document-analysis": "文档分析", "academic-revision": "学术改稿",
@@ -616,7 +616,7 @@ def verify_package(root: Path = ROOT) -> dict[str, Any]:
     matrix_gate_met = static_ok and m.get("rule_count", 0) > 0 and m.get("implementation_rate") == 100.0 and m.get("required_verification_rate") == 100.0
     release_ready, release_reasons = evaluate_release(static_ok, m, release_record, version)
     if not release_ready:
-        warnings.append("候选版未达到发布门：必需验证完成率须 100%，且需另行完成外部事实与多宿主实测")
+        warnings.append("本版未达到完整发布门：必需验证完成率须 100%，且需另行完成外部事实与多宿主实测")
     return {
         "static_ok": static_ok,
         "release_ready": release_ready,
